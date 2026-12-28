@@ -7,6 +7,27 @@ interface SearchFilter {
   expression: string;
 }
 
+const AI_TYPES = ['web', 'webMultimodal', 'discover'];
+const NON_AI_DIMENSIONS = ['query', 'searchAppearance', 'brandedClassification'];
+
+/** Google rejects these requests, so name the fix before calling it. */
+function assertGenerativeAiRequest(args: WithDates<SearchAnalytics>) {
+  if (args.type && !AI_TYPES.includes(args.type)) {
+    throw new ToolInputError(`scope "generativeAi" requires type ${AI_TYPES.join(', ')}`);
+  }
+  if (
+    args.dimensions?.some((dimension) => NON_AI_DIMENSIONS.includes(dimension)) ||
+    args.queryFilter ||
+    args.regexFilter ||
+    args.searchAppearanceFilter ||
+    args.brandedClassificationFilter
+  ) {
+    throw new ToolInputError(
+      `scope "generativeAi" cannot be grouped or filtered by ${NON_AI_DIMENSIONS.join(', ')}. Use page, country, device, date, or hour`,
+    );
+  }
+}
+
 /** Translates validated tool arguments into a Search Analytics request body. */
 export function buildSearchRequest(args: WithDates<SearchAnalytics>) {
   const hasHour = args.dimensions?.includes('hour') ?? false;
@@ -19,6 +40,8 @@ export function buildSearchRequest(args: WithDates<SearchAnalytics>) {
   if (args.brandedClassificationFilter && (args.queryFilter || args.regexFilter)) {
     throw new ToolInputError('brandedClassificationFilter cannot be combined with a query filter');
   }
+
+  if (args.scope === 'generativeAi') assertGenerativeAiRequest(args);
 
   const filters: SearchFilter[] = [];
   if (args.pageFilter) {
@@ -57,6 +80,7 @@ export function buildSearchRequest(args: WithDates<SearchAnalytics>) {
     endDate: args.endDate,
     dimensions: args.dimensions,
     type: args.type,
+    scope: args.scope,
     aggregationType: args.aggregationType,
     dataState: args.dataState ?? (hasHour ? 'hourly_all' : undefined),
     rowLimit: args.rowLimit,

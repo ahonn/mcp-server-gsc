@@ -16,7 +16,8 @@ export function rowsToTsv(rows: GscRow[], dimensions: string[], meta: Record<str
       row.clicks ?? 0,
       row.impressions ?? 0,
       Number((row.ctr ?? 0).toFixed(4)),
-      Number((row.position ?? 0).toFixed(1)),
+      // Google omits position for AI, Discover, and Google News results.
+      row.position == null ? '' : Number(row.position.toFixed(1)),
     ].join('\t'),
   );
   return [`# meta ${JSON.stringify(meta)}`, header, ...lines].join('\n');

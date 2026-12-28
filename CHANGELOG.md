@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `scope` in `search_analytics`. Set it to `generativeAi` to get only results from Google's AI features.
+
 ## 0.4.0 - 2026-11-24
 
 ### Breaking changes

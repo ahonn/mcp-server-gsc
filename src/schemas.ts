@@ -87,6 +87,12 @@ export const SearchAnalyticsSchema = DateRangeSchema.extend({
     .optional()
     .describe(`Comma-separated list of dimensions: ${DIMENSIONS.join(', ')}`),
   type: SearchTypeSchema,
+  scope: z
+    .enum(['overall', 'generativeAi'])
+    .optional()
+    .describe(
+      'overall (default) includes AI results. generativeAi returns only AI results: AI Overviews and AI Mode combined, or AI features in Discover. It needs type web, webMultimodal, or discover, has no position, starts on 2026-05-18, and cannot be grouped or filtered by query, searchAppearance, or brandedClassification',
+    ),
   aggregationType: z
     .enum(['auto', 'byNewsShowcasePanel', 'byProperty', 'byPage'])
     .optional()

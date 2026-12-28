@@ -210,6 +210,7 @@ The Worker also serves a public home page at `/` and a privacy policy at `/priva
 
 - `dimensions`: Comma-separated list of `query`, `page`, `country`, `device`, `date`, `hour`, `searchAppearance`, `brandedClassification`
 - `type`: `web`, `image`, `video`, `news`, `discover`, `googleNews`, `webMultimodal`
+- `scope`: `overall` (default) or `generativeAi` for AI results only
 - `aggregationType`: `auto`, `byNewsShowcasePanel`, `byProperty`, `byPage`
 - `dataState`: `final`, `all`, `hourly_all`
 - `rowLimit`: Rows in this response (default: 100, max: 25000)
@@ -232,6 +233,7 @@ The Worker also serves a public home page at `/` and a privacy policy at `/priva
 - The `hour` dimension uses `hourly_all`. The server selects it for you.
 - Google returns up to 10 days of hourly data.
 - `webMultimodal` cannot be grouped by `query`.
+- `scope: generativeAi` works with the types `web`, `webMultimodal`, and `discover`. It has data from 2026-05-18, returns no position, and cannot be grouped or filtered by `query`, `searchAppearance`, or `brandedClassification`. Google reports AI Overviews and AI Mode as one figure.
 
 **Example: Filter with a regular expression**
 

@@ -7,6 +7,7 @@ import { pacedMap } from '../src/paced-map.js';
 import { PROMPTS, renderPrompt } from '../src/prompts.js';
 import { SearchAnalyticsSchema, type SearchAnalytics, type WithDates } from '../src/schemas.js';
 import { SearchConsoleService } from '../src/search-console.js';
+import { rowsToTsv } from '../src/response-format.js';
 import { buildSearchRequest, paginationInfo } from '../src/search-request.js';
 import { createServer } from '../src/server.js';
 import { TOOLS, type SearchConsoleClient } from '../src/tools.js';
@@ -71,6 +72,29 @@ test('buildSearchRequest rejects a branded filter with a query filter', () => {
       parseSearch({ ...baseArgs, brandedClassificationFilter: 'BRANDED', queryFilter: 'x' }),
     ),
   );
+});
+
+test('buildSearchRequest passes the generative AI scope and rejects what Google refuses', () => {
+  const build = (extra: object) =>
+    buildSearchRequest(parseSearch({ ...baseArgs, scope: 'generativeAi', ...extra }));
+  assert.equal(build({ dimensions: 'page,device', pageFilter: '/a' }).scope, 'generativeAi');
+  assert.equal(build({ dimensions: 'hour', type: 'discover' }).dataState, 'hourly_all');
+  assert.equal(buildSearchRequest(parseSearch(baseArgs)).scope, undefined);
+  for (const extra of [
+    { type: 'image' },
+    { dimensions: 'page,query' },
+    { dimensions: 'searchAppearance' },
+    { queryFilter: 'x' },
+    { regexFilter: 'x' },
+    { brandedClassificationFilter: 'BRANDED' },
+  ]) {
+    assert.throws(() => build(extra), /generativeAi/);
+  }
+});
+
+test('rowsToTsv leaves a missing position blank', () => {
+  const tsv = rowsToTsv([{ keys: ['/a'], clicks: 1, impressions: 2, ctr: 0.5 }], ['page'], {});
+  assert.equal(tsv.split('\n')[2], '/a\t1\t2\t0.5\t');
 });
 
 test('paginationInfo reports the next offset only after a full page', () => {

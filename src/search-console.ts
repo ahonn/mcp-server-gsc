@@ -2,9 +2,10 @@ import { google, searchconsole_v1, webmasters_v3 } from 'googleapis';
 import { GoogleAuth } from 'google-auth-library';
 import type { GscRow } from './analysis.js';
 
-// The API replaced `searchType` with `type`, but the generated client types lack it.
+// The generated client types lack `type`, which replaced `searchType`, and `scope`.
 export type SearchanalyticsQueryRequest = webmasters_v3.Schema$SearchAnalyticsQueryRequest & {
   type?: string;
+  scope?: string;
 };
 type ListSitemapsRequest = webmasters_v3.Params$Resource$Sitemaps$List;
 type GetSitemapRequest = webmasters_v3.Params$Resource$Sitemaps$Get;
